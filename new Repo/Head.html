@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Invasion</title>
+	<style>
+		:root{--bg:#230f91;--accent:#0b74de;--text:#111}
+		*{box-sizing:border-box}
+		body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+		.header{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 1rem;background:linear-gradient(90deg,#fff,#f8f9fb);border-bottom:1px solid #e6e9ef}
+		.brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--text)}
+		.brand .logo{width:40px;height:40px;background:var(--accent);color:#8c1197;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700}
+		.nav{display:flex;gap:1rem;align-items:center}
+		.nav a{color:var(--text);text-decoration:none;padding:.4rem .5rem;border-radius:6px}
+		.nav a:hover,.nav a:focus{background:#0c2542;color:var(--accent)}
+		.menu-btn{display:none;background:none;border:0;font-size:1.25rem}
+		@media(max-width:700px){
+			.nav{position:absolute;top:64px;left:0;right:0;background:var(--bg);flex-direction:column;padding:1rem;display:none}
+			.nav.show{display:flex}
+			.menu-btn{display:block}
+		}
+
+		/* Carousel styles (moderate image sizes + responsive) */
+		.carousel{position:relative;overflow:hidden;background:#111;color:#fff;max-height:420px}
+		.slides{display:flex;transition:transform .5s ease;width:100%}
+		.slide{min-width:100%;flex-shrink:0}
+		/* Use a fixed, moderate height and cover to crop images consistently */
+		.slide img{display:block;width:100%;height:420px;object-fit:cover}
+		.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.45);color:#fff;border:0;padding:.5rem .6rem;border-radius:4px;cursor:pointer}
+		.carousel-btn:focus{outline:2px solid var(--accent)}
+		.carousel-btn.prev{left:0.5rem}
+		.carousel-btn.next{right:0.5rem}
+		.indicators{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:.5rem}
+		.indicators button{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.6);border:0;cursor:pointer}
+		.indicators button.active{background:var(--accent)}
+
+		/* Nike-style category sections */
+		.category-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 1rem;
+			padding: 1rem;
+			background: #fff;
+		}
+		.category-card {
+			position: relative;
+			aspect-ratio: 3/4;
+			overflow: hidden;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: transform 0.3s ease;
+		}
+		.category-card:hover {
+			transform: scale(1.02);
+		}
+		.category-card img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+		.category-card .shop-button {
+			position: absolute;
+			bottom: 2rem;
+			left: 50%;
+			transform: translateX(-50%);
+			background: #fff;
+			color: #111;
+			padding: 0.8rem 1.5rem;
+			border-radius: 20px;
+			font-weight: 500;
+			text-decoration: none;
+			transition: background-color 0.2s;
+		}
+		.category-card .shop-button:hover {
+			background: #e5e5e5;
+		}
+
+		/* Shop With Us heading styles */
+		.shop-section {
+			padding: 3rem 2rem 2rem;
+			text-align: center;
+			background: #fff;
+		}
+		.shop-heading {
+			margin: 0;
+			font-size: 5.5rem;
+			font-weight: 900;
+			color: #111;
+			text-transform: uppercase;
+			letter-spacing: -0.03em;
+			line-height: 1;
+		}
+
+		@media(max-width:700px){
+			/* Reduce height on small screens to keep images moderate */
+			.carousel{max-height:260px}
+			.slide img{height:260px}
+			.shop-section {
+				padding: 2rem 1rem 1.5rem;
+			}
+			.shop-heading {
+				font-size: 3.5rem;
+			}
+		}
+
+		/* Spotlight (product thumbnails strip) */
+		.spotlight{padding:2.25rem 1rem;background:#fff;text-align:center}
+		.spotlight h2{font-size:3.5rem;margin:0 0 .5rem;font-weight:900;letter-spacing:-0.04em}
+		.spotlight p{color:#5f6b72;margin:0 auto 1rem;max-width:900px}
+		.product-strip{display:flex;gap:1.25rem;overflow-x:auto;padding:1rem 2rem;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+		.product{flex:0 0 auto;width:110px;text-align:center;scroll-snap-align:center}
+		.product img{width:72px;height:72px;object-fit:cover;border-radius:50%;display:block;margin:0 auto .5rem}
+		.product .label{font-size:.85rem;color:#111;font-weight:600}
+		@media(max-width:700px){
+			.product{width:90px}
+			.product img{width:56px;height:56px}
+			.spotlight h2{font-size:2.25rem}
+		}
+	</style>
+</head>
+<body>
+
+	<header class="header" role="banner">
+		<a href="#" class="brand" aria-label="Homepage">
+			<span class="logo">IV</span>
+			<span class="Invasion">Invasion</span>
+		</a>
+
+		<nav role="navigation" aria-label="Main navigation">
+			<button class="menu-btn" aria-expanded="false" aria-controls="main-nav" id="menuToggle">☰</button>
+			<div class="nav" id="main-nav">
+				<a href="#home">Home</a>
+				<a href="#about">About</a>
+				<a href="#services">Services</a>
+				<a href="#contact">Contact</a>
+			</div>
+		</nav>
+	</header>
+
+	<!-- Carousel: sliding images below header -->
+	<section class="carousel" aria-label="Featured images" id="mainCarousel">
+		<div class="slides" id="slidesContainer">
+			<div class="slide"><img loading="lazy" src="IMAGES/inva.jpg" alt="Football Collection"></div>
+			<div class="slide"><img loading="lazy" src="IMAGES/iv.jpg" alt="Training Gear"></div>
+			<div class="slide"><img loading="lazy" src="IMAGES/biki.jpg" alt="Basketball Collection"></div>
+		</div>
+		<button class="carousel-btn prev" aria-label="Previous slide" id="prevBtn">‹</button>
+		<button class="carousel-btn next" aria-label="Next slide" id="nextBtn">›</button>
+		<div class="indicators" id="carouselIndicators" role="tablist"></div>
+	</section>
+
+	<!-- Shop With Us section -->
+	<div class="shop-section">
+		<h1 class="shop-heading">Shop With Us</h1>
+	</div>
+
+	<!-- Nike-style category grid -->
+	<div class="category-grid">
+		<div class="category-card">
+			<img src="img/football.jpg" alt="Shop Football" loading="lazy">
+			<a href="#football" class="shop-button">Shop Football</a>
+		</div>
+		<div class="category-card">
+			<img src="img/biki.jpg" alt="Shop Training" loading="lazy">
+			<a href="#training" class="shop-button">Shop Female Wears</a>
+		</div>
+		<div class="category-card">
+			<img src="img/copp.jpg" alt="Shop Basketball" loading="lazy">
+			<a href="#basketball" class="shop-button">Shop Male Wears</a>
+		</div>
+	</div>
+
+	<!-- Spotlight: compressed product thumbnails (inspired by screenshot, different design) -->
+	<section class="spotlight" aria-label="Spotlight products">
+		<h2>SPOTLIGHT</h2>
+		<p>Classic silhouettes and cutting-edge innovation to build your game from the ground up.</p>
+		<div class="product-strip" aria-hidden="false">
+			<div class="product"><img src="img/football.jpg" alt="Air Jordan 1"><div class="label">Air Jordan 1</div></div>
+			<div class="product"><img src="img/biki.jpg" alt="Air Max"><div class="label">Air Max</div></div>
+			<div class="product"><img src="img/copp.jpg" alt="Graphic Tees"><div class="label">Graphic Tees</div></div>
+			<div class="product"><img src="img/football.jpg" alt="Dunk"><div class="label">Dunk</div></div>
+			<div class="product"><img src="img/biki.jpg" alt="Air Force 1"><div class="label">Air Force 1</div></div>
+			<div class="product"><img src="img/copp.jpg" alt="24.7 Collection"><div class="label">24.7 Collection</div></div>
+			<div class="product"><img src="img/football.jpg" alt="Vomero 5"><div class="label">Vomero 5</div></div>
+			<div class="product"><img src="img/biki.jpg" alt="Shox"><div class="label">Shox</div></div>
+		</div>
+		<!-- second row as another scroll strip to echo the screenshot but visually different -->
+		<div class="product-strip" aria-hidden="false">
+			<div class="product"><img src="img/copp.jpg" alt="ACG"><div class="label">ACG</div></div>
+			<div class="product"><img src="img/football.jpg" alt="Vomero Plus"><div class="label">Vomero Plus</div></div>
+			<div class="product"><img src="img/biki.jpg" alt="Pegasus Premium"><div class="label">Pegasus Premium</div></div>
+			<div class="product"><img src="img/copp.jpg" alt="Jerseys"><div class="label">Jerseys</div></div>
+			<div class="product"><img src="img/football.jpg" alt="Jordan Retro"><div class="label">Jordan Retro</div></div>
+			<div class="product"><img src="img/biki.jpg" alt="Sabrina 3"><div class="label">Sabrina 3</div></div>
+			<div class="product"><img src="img/copp.jpg" alt="Rejuven8"><div class="label">Rejuven8</div></div>
+			<div class="product"><img src="img/football.jpg" alt="Tatum 4"><div class="label">Tatum 4</div></div>
+		</div>
+	</section>
+
+
+	<script>
+		// Mobile nav toggle
+		const btn = document.getElementById('menuToggle');
+		const nav = document.getElementById('main-nav');
+		btn.addEventListener('click', () => {
+			const expanded = btn.getAttribute('aria-expanded') === 'true';
+			btn.setAttribute('aria-expanded', String(!expanded));
+			nav.classList.toggle('show');
+		});
+
+		// Carousel behavior
+		(function(){
+			const container = document.getElementById('slidesContainer');
+			const slides = container.querySelectorAll('.slide');
+			const prev = document.getElementById('prevBtn');
+			const next = document.getElementById('nextBtn');
+			const indicators = document.getElementById('carouselIndicators');
+			let current = 0;
+			let autoplayInterval = null;
+			const total = slides.length;
+
+			function goTo(index){
+				current = (index + total) % total;
+				container.style.transform = `translateX(-${current * 100}%)`;
+				updateIndicators();
+			}
+
+			function nextSlide(){ goTo(current + 1) }
+			function prevSlide(){ goTo(current - 1) }
+
+			// build indicators
+			for(let i=0;i<total;i++){
+				const btn = document.createElement('button');
+				btn.setAttribute('aria-label', `Go to slide ${i+1}`);
+				btn.dataset.index = i;
+				btn.addEventListener('click', () => { goTo(i); pauseAutoplay(); });
+				indicators.appendChild(btn);
+			}
+
+			function updateIndicators(){
+				const kids = indicators.querySelectorAll('button');
+				kids.forEach((b,idx)=> b.classList.toggle('active', idx===current));
+			}
+
+			// autoplay
+			function startAutoplay(){
+				autoplayInterval = setInterval(nextSlide, 4000);
+			}
+			function pauseAutoplay(){
+				clearInterval(autoplayInterval);
+				autoplayInterval = null;
+			}
+
+			next.addEventListener('click', () => { nextSlide(); pauseAutoplay(); });
+			prev.addEventListener('click', () => { prevSlide(); pauseAutoplay(); });
+
+			// pause on hover/focus
+			const carousel = document.getElementById('mainCarousel');
+			carousel.addEventListener('mouseenter', pauseAutoplay);
+			carousel.addEventListener('mouseleave', startAutoplay);
+			carousel.addEventListener('focusin', pauseAutoplay);
+			carousel.addEventListener('focusout', startAutoplay);
+
+			// keyboard support
+			carousel.addEventListener('keydown', (e) => {
+				if(e.key === 'ArrowLeft') prevSlide();
+				if(e.key === 'ArrowRight') nextSlide();
+			});
+
+			// init
+			goTo(0);
+			startAutoplay();
+			// make carousel focusable for keyboard
+			carousel.tabIndex = 0;
+		})();
+	</script>
+
+</body>
+</html>
+
